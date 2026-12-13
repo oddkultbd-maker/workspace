@@ -7,6 +7,16 @@ const CONFIG = {
   instagram: "",
   facebook: "",
   phone: "01707680854",
+  email: "oddkult.bd@gmail.com",
+  address: "Uttara, Dhaka 1230, Bangladesh",
+};
+
+// Small line icons for the contact links
+const ICON = {
+  wa: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.3 14.3 0 0 0 5.5 4.8c2 .9 2.8 1 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.4Z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6.5 6.5l1.4-2.3 4.6 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5Z"/></svg>',
 };
 
 const DISTRICTS = ["Bagerhat","Bandarban","Barguna","Barishal","Bhola","Bogura","Brahmanbaria","Chandpur","Chapai Nawabganj","Chattogram","Chuadanga","Cox's Bazar","Cumilla","Dhaka (outside city)","Dinajpur","Faridpur","Feni","Gaibandha","Gazipur","Gopalganj","Habiganj","Jamalpur","Jashore","Jhalokathi","Jhenaidah","Joypurhat","Khagrachhari","Khulna","Kishoreganj","Kurigram","Kushtia","Lakshmipur","Lalmonirhat","Madaripur","Magura","Manikganj","Meherpur","Moulvibazar","Munshiganj","Mymensingh","Naogaon","Narail","Narayanganj","Narsingdi","Natore","Netrokona","Nilphamari","Noakhali","Pabna","Panchagarh","Patuakhali","Pirojpur","Rajbari","Rajshahi","Rangamati","Rangpur","Satkhira","Shariatpur","Sherpur","Sirajganj","Sunamganj","Sylhet","Tangail","Thakurgaon"];
@@ -187,6 +197,7 @@ function openProduct(id, variantId) {
           <div><b>Inside Dhaka</b>1–2 days · ${tk(DATA.delivery.insideDhaka)}</div>
           <div><b>Outside Dhaka</b>2–4 days · ${tk(DATA.delivery.outsideDhaka)}</div>
         </div>
+        ${contactHTML() ? `<div class="pdp__contact"><p>Questions about this piece?</p>${contactHTML(`I'm interested in ${p.name} ${p.type} (${v.name}).`)}</div>` : ""}
       </div>
       ${related.length ? `<div class="pdp__related"><div class="section-head"><h3 class="h2" style="font-size:clamp(1.4rem,3vw,2.2rem)">More ${esc(p.collection)}</h3></div><div class="grid">${related.map(cardHTML).join("")}</div></div>` : ""}`;
   };
@@ -211,16 +222,26 @@ function openProduct(id, variantId) {
   draw();
   box.hidden = false;
   box.scrollTop = 0;
-  document.body.classList.add("locked");
+  document.body.classList.add("locked", "pdp-open");
+  placePdp();
   document.title = `${p.name} ${p.type} | ODDKULT Bangladesh`;
   if (location.pathname !== `/p/${p.id}`) history.pushState(null, "", `/p/${p.id}`);
+}
+
+// The product view opens just under the site header, so the header stays visible on every product.
+function placePdp() {
+  const box = $("[data-pdp]");
+  if (box.hidden) return;
+  const navBottom = Math.max(0, Math.round($(".nav").getBoundingClientRect().bottom));
+  box.style.setProperty("--pdp-top", navBottom + "px");
+  document.documentElement.style.setProperty("--pdp-top", navBottom + "px");
 }
 
 function closeProduct() {
   const box = $("[data-pdp]");
   if (box.hidden) return;
   box.hidden = true;
-  document.body.classList.remove("locked");
+  document.body.classList.remove("locked", "pdp-open");
   document.title = HOME_TITLE;
   if (location.pathname.startsWith("/p/") || location.hash.startsWith("#p-")) history.pushState(null, "", "/");
 }
@@ -405,6 +426,23 @@ function route() {
   else closeProduct();
 }
 
+const waLink = (msg = "Hi ODDKULT! I have a question.") => {
+  const n = store().whatsapp;
+  return n ? `https://wa.me/${n}?text=${encodeURIComponent(msg)}` : "";
+};
+const waText = (n) => (String(n).startsWith("88") ? String(n).slice(2) : String(n));
+
+// WhatsApp, email, phone and location links (used in the footer, the menu and every product page)
+function contactHTML(waMsg) {
+  const s = store();
+  const rows = [];
+  if (s.whatsapp) rows.push(`<a class="contact-link" href="${waLink(waMsg ? `Hi ODDKULT! ${waMsg}` : undefined)}" target="_blank" rel="noopener">${ICON.wa}<span>WhatsApp ${esc(waText(s.whatsapp))}</span></a>`);
+  if (s.email) rows.push(`<a class="contact-link" href="mailto:${esc(s.email)}">${ICON.mail}<span>${esc(s.email)}</span></a>`);
+  if (s.phone && s.phone !== waText(s.whatsapp)) rows.push(`<a class="contact-link" href="tel:${esc(s.phone)}">${ICON.phone}<span>Call ${esc(s.phone)}</span></a>`);
+  if (s.address) rows.push(`<a class="contact-link" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.address)}" target="_blank" rel="noopener">${ICON.pin}<span>${esc(s.address)}</span></a>`);
+  return rows.length ? `<div class="contact-list">${rows.join("")}</div>` : "";
+}
+
 function renderSocials() {
   const s = store();
   const wa = s.whatsapp ? `https://wa.me/${s.whatsapp}?text=${encodeURIComponent("Hi ODDKULT! I have a question.")}` : "";
@@ -414,9 +452,9 @@ function renderSocials() {
   if (wa) links.push(`<a class="btn ${links.length ? "btn--ghost" : "btn--chrome"}" href="${wa}" target="_blank" rel="noopener">WhatsApp us</a>`);
   $("[data-socials]").innerHTML = links.join("");
   const fc = $("[data-footer-contact]");
-  fc.innerHTML = `<h4 class="mono">Kult HQ</h4><span>Dhaka, Bangladesh</span>`;
-  if (s.phone) fc.insertAdjacentHTML("beforeend", `<a href="tel:${esc(s.phone)}">Call ${esc(s.phone)}</a>`);
-  if (wa) fc.insertAdjacentHTML("beforeend", `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`);
+  fc.innerHTML = `<h4 class="mono">Contact</h4>${contactHTML()}`;
+  const mc = $("[data-menu-contact]");
+  if (mc) mc.innerHTML = contactHTML();
   if (s.instagram) fc.insertAdjacentHTML("beforeend", `<a href="${esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>`);
   if (s.facebook) fc.insertAdjacentHTML("beforeend", `<a href="${esc(s.facebook)}" target="_blank" rel="noopener">Facebook</a>`);
   fc.insertAdjacentHTML("beforeend", `<a href="#track" data-open-track>Track your order</a>`);
@@ -509,6 +547,9 @@ async function init() {
   if (location.hash === "#track") openTrack();
 
   document.addEventListener("click", (e) => {
+    // A header or menu link pressed while a product is open: close the product first
+    const navLink = e.target.closest(".nav a, .menu a");
+    if (navLink && !$("[data-pdp]").hidden && !navLink.matches("[data-open-track]")) closeProduct();
     // Logo → back to the very top of the page (closing anything that is open)
     if (e.target.closest("[data-to-top]")) {
       e.preventDefault();
@@ -566,6 +607,7 @@ async function init() {
     }
   });
   window.addEventListener("popstate", route);
+  window.addEventListener("resize", placePdp);
   window.addEventListener("hashchange", route);
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;

@@ -28,6 +28,8 @@ const DEFAULT_SETTINGS = {
   whatsapp: "8801707680854",
   instagram: "",
   facebook: "",
+  email: "oddkult.bd@gmail.com",
+  address: "Uttara, Dhaka 1230, Bangladesh",
   announcement: "",
 };
 
@@ -277,6 +279,8 @@ export async function getCatalog(env, opts = {}) {
       whatsapp: settings.whatsapp,
       instagram: settings.instagram,
       facebook: settings.facebook,
+      email: settings.email,
+      address: settings.address,
       announcement: settings.announcement,
     },
     collections,
@@ -831,7 +835,8 @@ async function seoPage(request, env, product) {
     image: `${SITE}/brand/og-image.jpg`,
     description: "ODDKULT is a punk and cult accessories brand from Dhaka, Bangladesh: studded, cross, rose and western belts with cash on delivery across Bangladesh.",
     telephone: cat.store.phone ? `+88${cat.store.phone}` : undefined,
-    address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+    email: cat.store.email || undefined,
+    address: { "@type": "PostalAddress", streetAddress: cat.store.address || undefined, addressLocality: "Dhaka", addressCountry: "BD" },
     areaServed: "BD",
     currenciesAccepted: "BDT",
     paymentAccepted: "Cash on delivery",
@@ -1055,7 +1060,8 @@ async function handle(request, env, ctx, url) {
         const out = {};
         for (const k of Object.keys(DEFAULT_SETTINGS)) {
           if (b[k] === undefined) continue;
-          let v = clean(b[k], k === "announcement" ? 200 : 120);
+          let v = clean(b[k], k === "announcement" ? 200 : k === "address" ? 160 : 120);
+          if (k === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return bad("Email looks wrong.");
           if (["delivery_inside", "delivery_outside", "free_over"].includes(k)) {
             const n = int(v);
             if (n === null || Number.isNaN(n) || n < 0) return bad("Delivery charges must be 0 or more.");
