@@ -21,7 +21,7 @@
     {
       "binding": "DB",
       "database_name": "oddkult-orders",
-      "database_id": "fe7a8162-3c0d-4428-a64c-2313251f341b"
+      "database_id": "f4fc699a-52e5-4c7c-8941-9e81d4827471"
     }
   ],
   "observability": { "enabled": true }
