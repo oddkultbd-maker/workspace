@@ -164,6 +164,7 @@ function openProduct(id, variantId) {
     const out = left === 0;
     const colourNote = perColour(p) && p.variants.length > 1 ? ` in ${esc(v.name)}` : "";
     body.innerHTML = `
+      <div class="pdp__top">
       <div class="pdp__gallery">
         <img class="pdp__main" src="${img(images[imgIdx])}" alt="${esc(p.name)} ${esc(p.type)} — ${esc(v.name)}" width="1200" height="1200">
         ${images.length > 1 ? `<div class="pdp__thumbs">${images.map((im, i) => `<button class="${i === imgIdx ? "is-active" : ""}" data-img="${i}" aria-label="Image ${i + 1}"><img src="${img(im, true)}" alt=""></button>`).join("")}</div>` : ""}
@@ -198,6 +199,7 @@ function openProduct(id, variantId) {
           <div><b>Outside Dhaka</b>2–4 days · ${tk(DATA.delivery.outsideDhaka)}</div>
         </div>
         ${contactHTML() ? `<div class="pdp__contact"><p>Questions about this piece?</p>${contactHTML(`I'm interested in ${p.name} ${p.type} (${v.name}).`)}</div>` : ""}
+      </div>
       </div>
       ${related.length ? `<div class="pdp__related"><div class="section-head"><h3 class="h2" style="font-size:clamp(1.4rem,3vw,2.2rem)">More ${esc(p.collection)}</h3></div><div class="grid">${related.map(cardHTML).join("")}</div></div>` : ""}`;
   };
@@ -418,6 +420,49 @@ function toast(msg) {
 }
 
 // Product pages live at /p/<id> (Google indexes these). Old #p-<id> links still work.
+
+// ---------- Videos ----------
+// Clips load only when near the screen, play muted while visible and pause when scrolled away.
+function initReels() {
+  const track = $("[data-reels]");
+  if (!track) return;
+  const vids = $$("video", track);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const load = (v) => { if (!v.src) { v.src = v.dataset.src; v.preload = "auto"; } };
+  const setSound = (v, on) => {
+    v.muted = !on;
+    const b = v.parentElement.querySelector("[data-reel-sound]");
+    b.classList.toggle("is-on", on);
+    b.textContent = on ? "Sound on" : "Sound off";
+    b.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on");
+  };
+  if ("IntersectionObserver" in window) {
+    const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { load(e.target); near.unobserve(e.target); } }), { rootMargin: "300px" });
+    const seen = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target;
+      if (e.isIntersecting && e.intersectionRatio > 0.6) { load(v); if (!still) v.play().catch(() => {}); }
+      else { v.pause(); if (!v.muted) setSound(v, false); }
+    }), { threshold: [0, 0.6] });
+    vids.forEach((v) => { near.observe(v); seen.observe(v); });
+  } else vids.forEach(load);
+  track.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-reel-sound]");
+    const v = b ? b.parentElement.querySelector("video") : e.target.closest("video");
+    if (!v) return;
+    load(v);
+    if (b) {
+      const on = v.muted;
+      vids.forEach((x) => x !== v && !x.muted && setSound(x, false));
+      setSound(v, on);
+      v.play().catch(() => {});
+    } else if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  });
+  const step = () => (track.firstElementChild?.getBoundingClientRect().width || 300) + 14;
+  $("[data-reel-prev]")?.addEventListener("click", () => track.scrollBy({ left: -step() * 2, behavior: "smooth" }));
+  $("[data-reel-next]")?.addEventListener("click", () => track.scrollBy({ left: step() * 2, behavior: "smooth" }));
+}
+
 function route() {
   const legacy = location.hash.match(/^#p-([\w-]+)/);
   if (legacy) history.replaceState(null, "", `/p/${legacy[1]}`);
@@ -543,6 +588,7 @@ async function init() {
   renderCart();
   route();
 
+  initReels();
   $("[data-track-form]").addEventListener("submit", trackOrder);
   if (location.hash === "#track") openTrack();
 

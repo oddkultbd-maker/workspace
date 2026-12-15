@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Unbounded:wght@400;600;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
-  <link rel="preload" as="image" href="/img/products/p19.webp">
+  <link rel="preload" as="image" href="/img/hero/hero-main.webp" imagesrcset="/img/hero/hero-main-sm.webp 640w, /img/hero/hero-main.webp 1100w" imagesizes="(max-width: 860px) 100vw, 45vw">
 </head>
 <body>
   <a class="skip" href="#shop">Skip to shop</a>
@@ -43,6 +43,7 @@
     <nav class="nav__links" aria-label="Primary">
       <a href="#shop" data-filter-link="all">Shop</a>
       <span class="nav__cols" data-col-links></span>
+      <a href="#videos">Videos</a>
       <a href="#soon">Watches <sup>soon</sup></a>
     </nav>
     <a class="nav__logo" href="/" data-to-top aria-label="ODDKULT home, back to top">
@@ -62,6 +63,7 @@
     <button class="menu__close" data-close-menu aria-label="Close menu">Close ✕</button>
     <a href="#shop" data-filter-link="all">Shop all</a>
     <div class="menu__cols" data-col-links></div>
+    <a href="#videos">Videos</a>
     <a href="#soon">Watches — soon</a>
     <a href="#track" data-open-track>Track your order</a>
     <a href="#faq">Help &amp; FAQ</a>
@@ -72,8 +74,8 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero__media" aria-hidden="true">
-        <img src="/img/products/p19.webp" alt="" class="hero__img hero__img--a">
-        <img src="/img/products/p20.webp" alt="" class="hero__img hero__img--b">
+        <img src="/img/hero/hero-main.webp" srcset="/img/hero/hero-main-sm.webp 640w, /img/hero/hero-main.webp 1100w" sizes="(max-width: 860px) 100vw, 45vw" alt="" class="hero__img hero__img--a">
+        <img src="/img/products/blood-rose-a-sm.webp" alt="" class="hero__img hero__img--b">
         <img class="hero__seal" src="/brand/oddkult-seal-bone.svg" alt="">
       </div>
       <div class="hero__copy">
@@ -124,6 +126,26 @@
         </div>
       </div>
       <div class="grid" data-grid aria-live="polite"></div>
+    </section>
+
+    <!-- VIDEOS (kept apart from the product grid) -->
+    <section class="reels" id="videos" aria-labelledby="reels-h">
+      <div class="section-head">
+        <h2 id="reels-h" class="h2">On the street</h2>
+        <div class="reels__nav">
+          <button class="iconbtn" data-reel-prev aria-label="Previous videos">←</button>
+          <button class="iconbtn" data-reel-next aria-label="Next videos">→</button>
+        </div>
+      </div>
+      <div class="reels__track" data-reels>
+        <figure class="reel"><video class="reel__video" data-src="/video/oddkult-01.mp4" poster="/video/oddkult-01.jpg" muted loop playsinline preload="none" aria-label="ODDKULT belt video 1"></video><button class="reel__sound mono" data-reel-sound aria-label="Turn sound on">Sound off</button></figure>
+        <figure class="reel"><video class="reel__video" data-src="/video/oddkult-02.mp4" poster="/video/oddkult-02.jpg" muted loop playsinline preload="none" aria-label="ODDKULT belt video 2"></video><button class="reel__sound mono" data-reel-sound aria-label="Turn sound on">Sound off</button></figure>
+        <figure class="reel"><video class="reel__video" data-src="/video/oddkult-03.mp4" poster="/video/oddkult-03.jpg" muted loop playsinline preload="none" aria-label="ODDKULT belt video 3"></video><button class="reel__sound mono" data-reel-sound aria-label="Turn sound on">Sound off</button></figure>
+        <figure class="reel"><video class="reel__video" data-src="/video/oddkult-04.mp4" poster="/video/oddkult-04.jpg" muted loop playsinline preload="none" aria-label="ODDKULT belt video 4"></video><button class="reel__sound mono" data-reel-sound aria-label="Turn sound on">Sound off</button></figure>
+        <figure class="reel"><video class="reel__video" data-src="/video/oddkult-05.mp4" poster="/video/oddkult-05.jpg" muted loop playsinline preload="none" aria-label="ODDKULT belt video 5"></video><button class="reel__sound mono" data-reel-sound aria-label="Turn sound on">Sound off</button></figure>
+        <figure class="reel"><video class="reel__video" data-src="/video/oddkult-06.mp4" poster="/video/oddkult-06.jpg" muted loop playsinline preload="none" aria-label="ODDKULT belt video 6"></video><button class="reel__sound mono" data-reel-sound aria-label="Turn sound on">Sound off</button></figure>
+        <figure class="reel"><video class="reel__video" data-src="/video/oddkult-07.mp4" poster="/video/oddkult-07.jpg" muted loop playsinline preload="none" aria-label="ODDKULT belt video 7"></video><button class="reel__sound mono" data-reel-sound aria-label="Turn sound on">Sound off</button></figure>
+      </div>
     </section>
 
     <!-- MANIFESTO -->
