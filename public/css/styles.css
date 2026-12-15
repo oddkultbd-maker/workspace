@@ -442,11 +442,22 @@ body.locked .wa-fab { display: none; }
 .hero__title { font-size: clamp(2.8rem, min(6.4vw, 10.5vh), 6.6rem); margin-bottom: 18px; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); }
 @media (max-width: 860px) {
   .hero { height: auto; }
-  .hero__media { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: 78svh; }
-  .hero__photo { object-position: 80% 50%; }
-  .hero__media::after { background: linear-gradient(0deg, var(--ink) 0%, rgba(11, 11, 12, .35) 7%, transparent 14%); }
-  .hero__seal { left: auto; right: 16px; top: 16px; width: 76px; }
-  .hero__copy { max-width: none; height: auto; margin-top: -18px; padding: 0 var(--gutter) 48px; }
+  /* Phone: a shorter photo, so the headline and buttons are on the first screen.
+     Crop centred on the model (face to belt), not on the right side of the wide photo. */
+  .hero__media { position: relative; inset: auto; width: 100%; height: clamp(260px, 46svh, 480px); aspect-ratio: auto; max-width: none; }
+  .hero__photo { object-position: 43% 45%; }
+  .hero__media::after { background: linear-gradient(0deg, var(--ink) 0%, rgba(11, 11, 12, .4) 9%, transparent 18%); }
+  .hero__seal { left: auto; right: 12px; top: 12px; width: 64px; }
+  .hero__copy { max-width: none; height: auto; margin-top: -14px; padding: 0 var(--gutter) 40px; }
+  .hero .kicker { margin-bottom: 10px; }
+  .hero__title { font-size: clamp(2.4rem, 12.5vw, 4.6rem); margin-bottom: 12px; }
+  .hero__sub { margin-bottom: 20px; }
+  .hero__facts { margin-top: 22px; }
+  .hero__cta { flex-wrap: nowrap; gap: 10px; }
+  .hero__cta .btn { flex: 1 1 0; padding: 0 12px; white-space: nowrap; }
+}
+@media (max-width: 380px) {
+  .hero__cta .btn { font-size: .72rem; letter-spacing: .07em; padding: 0 8px; }
 }
 
 /* Videos: a swipeable row of vertical clips. Each plays muted while on screen; tap for sound. */
